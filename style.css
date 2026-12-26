@@ -118,3 +118,11 @@ html:has(.hero)::after{content:"";position:fixed;inset:0;z-index:99;background:#
 #fold i:nth-child(2){animation-delay:.08s!important}#fold i:nth-child(3){animation-delay:.16s!important}
 #fold.out i:nth-child(3){animation-delay:0s!important}#fold.out i:nth-child(1){animation-delay:.16s!important}
 @keyframes foldin{from{transform:translateY(110%)}}@keyframes foldout{to{transform:translateY(-110%)}}
+/* polish */
+#prog{position:fixed;top:0;left:0;right:0;height:4px;z-index:2;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#FF4B2B 33%,#FF765C 33% 66%,#FFA08C 66%)}
+#up{position:fixed;left:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:2;width:48px;height:48px;padding:0;background:var(--i);color:var(--p);border:2px solid var(--p)}
+#nav a[aria-current]{text-decoration:underline 3px var(--s);text-underline-offset:6px}
+button,.btn,.wa,.rows a{transition:scale .15s,background .25s}button:active,.btn:active,.wa:active,.rows a:active{scale:.96}
+:focus-visible{outline:3px solid var(--s);outline-offset:3px}::selection{background:#FFA08C;color:#0D0E12}
+#form :user-invalid{box-shadow:0 0 0 2px var(--s)}
+.acts{display:flex;gap:.5rem;align-items:flex-start;margin-bottom:.8rem}.acts .wa{margin:0}

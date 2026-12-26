@@ -104,3 +104,35 @@ const u=new URL(a.href,location.href),same=p=>p.replace(/index\.html$/,'');
 if(u.protocol!==location.protocol||u.host!==location.host||same(u.pathname)===same(location.pathname))return;
 e.preventDefault();run('in');try{sessionStorage.setItem('fold','1')}catch{}setTimeout(()=>location.href=u.href,620)});
 addEventListener('pageshow',e=>{if(e.persisted)fold.hidden=true})}
+
+/* AI: memory, typo fixes, names, context, timeline, restart */
+let chat=[];try{chat=JSON.parse(sessionStorage.getItem('chat'))||[]}catch{}
+const keep=()=>{try{sessionStorage.setItem('chat',JSON.stringify(chat.slice(-30)))}catch{}};
+for(const[t,me]of chat){const p=document.createElement('p');p.textContent=t;if(me)p.className='me';put(p)}
+const sayBase=say;say=(t,me)=>{chat.push([t,me?1:0]);keep();sayBase(t,me)};
+const fixes=[[/\b(webiste|websit|wbsite|web site)\b/gi,'website'],[/\b(logoo|lgo)\b/gi,'logo'],[/\b(pls|plz|abeg)\b/gi,'please'],[/\bwetin\b/gi,'what'],[/\bhw much\b/gi,'how much'],[/\bflier(s?)\b/gi,'flyer$1']];
+const takeBase=take;
+take=t=>{const clean=fixes.reduce((s,[a,b])=>s.replace(a,b),t);
+const name=clean.match(/(?:my name is|call me)\s+([\p{L}'’-]{2,20})/iu);
+const own=text=>{document.querySelector('.hi')?.remove();say(t,true);opts([]);say(text)};
+if(step==='when'){brief.when=t;own('Done. Check your brief, then send it.');return finish()}
+if(name){own(`Nice to meet you, ${name[1]}. What would you like to make?`);brief.name=name[1];return opts(Object.keys(S))}
+if(brief.s&&brief.s!=='Question'&&step===''&&/how much|price|cost|budget/i.test(clean)&&!detect(clean).length){own(`For ${brief.s} work, the price depends on size and detail. Juniorx will quote from your brief.`);return opts(menu)}
+if(/^(start over|restart|reset|clear)$/i.test(clean))return restart();
+takeBase(clean)};
+draft=(s,idea)=>{brief.s=s;brief.idea=idea;step='when';bar(2);say('Nice. When do you need it?');opts(['Flexible','Within a week','Within a month','In 1 to 3 months'])};
+function finish(){step='';bar(3);const text=`${brief.name?`Name: ${brief.name}\n`:''}Service: ${brief.s}\nProject: ${brief.idea}\nTimeline: ${brief.when}`;say(text);
+setTimeout(()=>{const row=document.createElement('div');row.className='acts';const a=document.createElement('a');a.className='wa';a.target='_blank';a.rel='noopener';a.textContent='Send on WhatsApp';a.href='https://wa.me/2347016408514?text='+encodeURIComponent(text);
+const c=document.createElement('button');c.type='button';c.textContent='Copy';c.onclick=()=>navigator.clipboard?.writeText(text).then(()=>c.textContent='Copied',()=>c.textContent='Press and hold to copy');row.append(a,c);put(row);opts(['Start over','Services','Contact']);$('log').scrollTop=1e6},560)}
+function restart(){chat=[];keep();step='';for(const k in brief)delete brief[k];bar(0);$('log').replaceChildren();welcome();opts(menu)}
+if(chat.length)opts(menu);
+const again=document.createElement('button');again.type='button';again.textContent='↻';again.setAttribute('aria-label','Start over');again.onclick=()=>setTimeout(restart,0);document.querySelector('.top button').before(again);
+
+/* UX: progress, back to top, active link, form checks */
+document.body.insertAdjacentHTML('beforeend','<div id="prog" aria-hidden="true"></div><button type="button" id="up" aria-label="Back to top" hidden>↑</button>');
+const links=[...document.querySelectorAll('#nav a')];
+const onScroll=()=>{const max=document.documentElement.scrollHeight-innerHeight;$('prog').style.transform=`scaleX(${max>0?scrollY/max:0})`;$('up').hidden=scrollY<innerHeight*1.5;
+let now='';document.querySelectorAll('main section[id]').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.4)now=s.id});links.forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+now))};
+addEventListener('scroll',onScroll,{passive:true});onScroll();$('up').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+const contact=$('form')?.elements.Contact;
+if(contact){contact.placeholder='080… or you@email.com';const check=()=>{const v=contact.value.trim();contact.setCustomValidity(!v||/^\S+@\S+\.\S+$/.test(v)||(/^[+\d\s()-]+$/.test(v)&&v.replace(/\D/g,'').length>=7)?'':'Enter a phone number or an email address.')};contact.addEventListener('input',check);check()}
