@@ -78,3 +78,17 @@ if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)
 const io=new IntersectionObserver(es=>{let n=0;es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.style.transitionDelay=n++*80+'ms';t.classList.add('in');io.unobserve(t);setTimeout(()=>{t.classList.remove('u','in');t.style.transitionDelay=''},1200+n*80)})});
 document.querySelectorAll('#faq h2,details.qa,.still,#contact h2,#form>*').forEach(x=>{x.classList.add('u');io.observe(x)});
 document.querySelectorAll('details.qa').forEach(d=>d.addEventListener('toggle',()=>{const p=d.querySelector('p');if(d.open)p.animate([{opacity:0,transform:'translateY(-14px)'},{opacity:1,transform:'none'}],{duration:350,easing:'cubic-bezier(.2,0,0,1)'})}))}
+
+/* See your name in shape */
+if(document.querySelector('.hero')&&$('work')){
+$('work').insertAdjacentHTML('beforebegin',`<section id="try"><h2>See your name in shape.</h2><label>Your business name<input id="bn" maxlength="24" autocomplete="organization" placeholder="Type it here"></label>
+<div class="tones" role="group" aria-label="Colour"><button type="button" data-t="s" aria-pressed="true">Signal</button><button type="button" data-t="i" aria-pressed="false">Ink</button><button type="button" data-t="b" aria-pressed="false">Blush</button></div>
+<div class="mocks" data-t="s"><figure><div class="m-card"><b class="nm">Your name</b></div><figcaption>Brand</figcaption></figure>
+<figure><div class="m-web"><i></i><b class="nm">Your name</b><span></span><span></span><em></em></div><figcaption>Website</figcaption></figure>
+<figure><div class="m-app"><u class="in">Y</u><b class="nm">Your name</b><span></span><span></span></div><figcaption>App</figcaption></figure></div>
+<p>A quick sketch, not a finished design. The real one is made for you.</p><a class="btn" id="make" target="_blank" rel="noopener">Make this real</a></section>`);
+const bn=$('bn'),mocks=document.querySelector('.mocks');
+const paint=()=>{const n=bn.value.trim();document.querySelectorAll('.nm').forEach(e=>e.textContent=n||'Your name');mocks.querySelector('.in').textContent=[...(n||'Y')][0].toUpperCase();$('make').href='https://wa.me/2347016408514?text='+encodeURIComponent(n?`Hello Juniorx, I want a brand, website or app for ${n}.`:'Hello Juniorx, I want to start a project.')};
+const stand=()=>mocks.querySelectorAll('figure').forEach((f,i)=>f.animate([{transform:'perspective(700px) rotateX(-70deg)',opacity:0},{transform:'none',opacity:1}],{duration:600,delay:i*120,fill:'backwards',easing:'cubic-bezier(.2,0,0,1)'}));
+bn.oninput=paint;document.querySelectorAll('.tones button').forEach(b=>b.onclick=()=>{mocks.dataset.t=b.dataset.t;document.querySelectorAll('.tones button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(!matchMedia('(prefers-reduced-motion:reduce)').matches)stand()});paint();
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){stand();o.disconnect()}},{threshold:.2}).observe(mocks)}
