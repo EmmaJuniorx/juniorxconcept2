@@ -92,3 +92,15 @@ const paint=()=>{const n=bn.value.trim();document.querySelectorAll('.nm').forEac
 const stand=()=>mocks.querySelectorAll('figure').forEach((f,i)=>f.animate([{transform:'perspective(700px) rotateX(-70deg)',opacity:0},{transform:'none',opacity:1}],{duration:600,delay:i*120,fill:'backwards',easing:'cubic-bezier(.2,0,0,1)'}));
 bn.oninput=paint;document.querySelectorAll('.tones button').forEach(b=>b.onclick=()=>{mocks.dataset.t=b.dataset.t;document.querySelectorAll('.tones button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(!matchMedia('(prefers-reduced-motion:reduce)').matches)stand()});paint();
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){stand();o.disconnect()}},{threshold:.2}).observe(mocks)}
+
+/* fold page transition */
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+const fold=document.createElement('div');fold.id='fold';fold.setAttribute('aria-hidden','true');fold.innerHTML='<i></i><i></i><i></i>';fold.hidden=true;document.body.append(fold);
+const run=dir=>{fold.hidden=false;fold.className=dir};
+let flag;try{flag=sessionStorage.getItem('fold');sessionStorage.removeItem('fold')}catch{}
+if(flag&&!document.querySelector('.hero')){run('out');setTimeout(()=>fold.hidden=true,800)}
+addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.target||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;
+const u=new URL(a.href,location.href),same=p=>p.replace(/index\.html$/,'');
+if(u.protocol!==location.protocol||u.host!==location.host||same(u.pathname)===same(location.pathname))return;
+e.preventDefault();run('in');try{sessionStorage.setItem('fold','1')}catch{}setTimeout(()=>location.href=u.href,620)});
+addEventListener('pageshow',e=>{if(e.persisted)fold.hidden=true})}

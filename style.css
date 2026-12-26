@@ -110,3 +110,11 @@ html:has(.hero)::after{content:"";position:fixed;inset:0;z-index:99;background:#
 .m-web,.m-app{background:#fff;display:flex;flex-direction:column;gap:.6rem;padding:1rem}.mocks span{height:.6rem;flex:none;background:#E2E0DC;width:80%}.mocks span+span{width:55%}
 .m-web i{height:1.4rem;flex:none;margin:-1rem -1rem 0;background:var(--i)}.m-web .nm{font-size:1.5rem;margin-top:.6rem}.m-web em{width:6rem;height:2rem;flex:none;background:var(--c);margin-top:auto}
 .m-app{width:10rem;margin:auto;border:6px solid var(--i);border-radius:1.6rem;align-items:center;text-align:center}.m-app u{text-decoration:none;width:4rem;height:4rem;flex:none;display:grid;place-items:center;background:var(--c);color:var(--on);font:700 2rem Raleway,Arial;border-radius:1rem;margin-top:1rem}
+/* fold page transition */
+#fold{position:fixed;inset:0;z-index:100;overflow:hidden}
+#fold i{position:absolute;left:0;right:0;top:-65vw;bottom:-65vw;background:#FFA08C;clip-path:polygon(0 57.7vw,100% 0,100% calc(100% - 57.7vw),0 100%)}
+#fold i:nth-child(2){background:#FF765C}#fold i:nth-child(3){background:#FF4B2B}
+#fold.in i{animation:foldin .42s cubic-bezier(.6,0,.2,1) both}#fold.out i{animation:foldout .5s cubic-bezier(.6,0,.2,1) both}
+#fold i:nth-child(2){animation-delay:.08s!important}#fold i:nth-child(3){animation-delay:.16s!important}
+#fold.out i:nth-child(3){animation-delay:0s!important}#fold.out i:nth-child(1){animation-delay:.16s!important}
+@keyframes foldin{from{transform:translateY(110%)}}@keyframes foldout{to{transform:translateY(-110%)}}
