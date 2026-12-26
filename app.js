@@ -1,0 +1,80 @@
+const $=i=>document.getElementById(i);let step='';const brief={};
+function put(e){$('log').append(e);$('log').scrollTop=1e6}
+function say(t,me){const p=document.createElement('p');p.textContent=t;if(me){p.className='me';put(p);return}const d=document.createElement('div');d.className='dots';d.innerHTML='<i></i><i></i><i></i>';put(d);setTimeout(()=>{d.replaceWith(p);$('log').scrollTop=1e6},500)}
+function bar(n){[...$('bar').children].forEach((s,i)=>s.classList.toggle('on',i<n))}
+function welcome(){const w=document.createElement('div');w.className='hi';w.innerHTML='<h4>What’s the<br>idea?</h4><p>Pick a start, or just type it.</p><div></div>';const src=['brand-design','web-development','app-development'].map(n=>`${n}.svg`);
+[['A brand','Brand',src[0]],['A website','Website',src[1]],['An app','App',src[2]]].forEach(([label,s,icon])=>{const b=document.createElement('button');b.innerHTML='<img alt="" src="'+icon+'"><span>'+label+'</span>';b.onclick=()=>{w.remove();say(label,true);brief.s=s;step='idea';bar(2);opts([]);say('Good choice. Describe your idea in a sentence or two.')};w.lastChild.append(b)});put(w)}
+function opts(a){$('opts').replaceChildren(...a.map(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>take(t);return b}))}
+const S={Brand:/brand|logo|identity|flyer|poster|graphic|label/i,Website:/web|site|shop|store|online|sell|e-?commerce|portfolio|blog|landing/i,App:/\bapps?\b|android|booking|delivery|dashboard|platform/i,Motion:/motion|video|animat|edit|reel|intro/i,Print:/print|flyer|business card|banner|sticker|brochure|packag|shirt|invitation/i,Custom:/3d|custom|unique|something else/i};
+const K=[
+[/^(hi|hello|hey|yo|good (morning|afternoon|evening))\b|how far/i,'Hey! Tell me what you want to make, or ask me anything about the studio.'],
+[/how are you|how you dey/i,'I dey okay 😄 What are we building?'],
+[/thank|nice one|you do well/i,'You’re welcome. Anything else on your mind?'],
+[/who (are|r) (you|u)|your name|are you (a )?(bot|human|real)/i,'I’m Juniorx AI, a guided assistant, not a person. I know the studio and can draft your brief.'],
+[/about|who is juniorx|what is juniorx|your company/i,'Juniorx Concept is a creative studio. We design brands and build the websites and apps that carry them.'],
+[/service|what (do|can) (you|u)|offer|wetin you/i,'Design & branding, websites and apps, motion & media, printing and custom work.'],
+[/price|cost|how much|charge|budget|quote/i,'Price depends on what you need, how complex it is and the quantity. Juniorx quotes each project, so send a brief.'],
+[/how long|when|deadline|urgent|fast|duration|time ?line/i,'Timing depends on the scope. Put your deadline in the brief and Juniorx will confirm what’s possible.'],
+[/process|how (do|does).*work|steps?\b|how to start/i,'Four steps: Discover, Define, Create, Deliver. You see the work as it takes shape.'],
+[/flingo|your (product|app)|file (shar|transfer)/i,'Flingo is our file sharing product for phones and computers, live on the web and Android.'],
+[/portfolio|previous|past work|sample/i,'The work shown here is Flingo, our own product. Scroll to its section to open it.'],
+[/which|recommend|not sure|confus|help me choose/i,'Need to be recognised? Brand. Need to be found or sell online? Website. Need people to do something often? App.'],
+[/contact|whatsapp|number|call|phone|reach/i,'WhatsApp 07016408514. Calls 08106567882.'],
+[/instagram|facebook|twitter|social|\bx\b/i,'Instagram @juniorx.concept, X @juniorxconcept, Facebook Juniorx Concept.'],
+[/hosting|domain/i,'Tell us if you already have a domain or hosting. We’ll confirm what your project needs.'],
+[/(pay|payment|deposit|instal)/i,'Payment terms are agreed with Juniorx directly. Ask on WhatsApp.']];
+const detect=t=>Object.keys(S).filter(k=>S[k].test(t));
+const menu=['Build my brief','Services','Pricing','Flingo','Contact'];
+function wa(){const a=document.createElement('a');a.className='wa';a.target='_blank';a.rel='noopener';a.textContent='Send on WhatsApp';a.href='https://wa.me/2347016408514?text='+encodeURIComponent(`Service: ${brief.s}\nProject: ${brief.idea}`);setTimeout(()=>put(a),550)}
+function draft(s,idea){brief.s=s;brief.idea=idea;step='';bar(3);say(`Your draft brief\nService: ${s}\nIdea: ${idea}`);wa();opts(menu)}
+function take(t){document.querySelector('.hi')?.remove();say(t,true);opts([]);
+const found=detect(t),hits=K.filter(k=>k[0].test(t)).slice(0,2),asks=/\?|^(how|what|which|who|when|do|can|where|is)\b/i.test(t);
+if(/brief|start a project|^start$/i.test(t)){step='service';bar(1);say('What should we shape?');return opts(Object.keys(S))}
+if(step==='service'){const s=found[0]||'Custom';brief.s=s;step='idea';bar(2);return say(`${s} it is. Who is it for, and what should it do?`)}
+if(step==='idea'&&!(asks&&hits.length))return draft(brief.s,t);
+if(found.length&&!asks&&t.split(' ').length>3){brief.s=found.join(' + ');brief.idea=t;say(`That sounds like ${found.join(' and ')} work. Want me to turn it into a brief?`);return opts(['Yes, draft it','Change service'])}
+if(t==='Yes, draft it')return draft(brief.s,brief.idea);
+if(t==='Change service'){step='service';say('Pick the closest one.');return opts(Object.keys(S))}
+if(hits.length){hits.forEach(h=>say(h[1]));if(step==='idea')say('Now, back to your idea. What should it do?');return opts(menu)}
+if(found.length){brief.s=found[0];step='idea';bar(2);return say(`Yes, we handle ${found[0].toLowerCase()} work. Tell me what you have in mind.`)}
+say('I don’t know that one yet. Juniorx can answer it on WhatsApp.');brief.s='Question';brief.idea=t;wa();opts(menu)}
+function show(o){$('ai').hidden=!o;$('open').hidden=o;if(o&&!$('log').children.length){welcome();opts(menu)}}
+const q=$('q'),tray=$('tray');
+function grow(){q.style.height='auto';q.style.height=Math.min(q.scrollHeight,120)+'px';$('send').disabled=!q.value.trim();const d=detect(q.value);if(!$('mic').classList.contains('live'))$('hint').textContent=d.length?'Sounds like: '+d.join(' + '):''}
+function toggleTray(o){tray.hidden=!o;$('plus').setAttribute('aria-expanded',o);$('plus').textContent=o?'×':'+'}
+[['Build my brief','Build my brief'],['Help me choose','Which do I need?'],['Pricing','How much does it cost?'],['Process','How does your process work?'],['Flingo','What is Flingo?'],['Contact','Contact']].forEach(([l,t])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>{toggleTray(false);take(t)};tray.append(b)});
+$('plus').onclick=()=>toggleTray(tray.hidden);q.oninput=grow;q.onfocus=()=>toggleTray(false);
+q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('f').requestSubmit()}};
+$('f').onsubmit=e=>{e.preventDefault();const t=q.value.trim();if(t){q.value='';grow();take(t)}};
+const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(R){const mic=$('mic'),box=mic.closest('.composer');let r=null;
+mic.hidden=false;mic.onclick=()=>{if(r)return r.stop();
+const base=q.value.trim();let error='';r=new R();r.lang='en-NG';r.interimResults=true;r.continuous=false;
+const live=o=>{box.classList.toggle('live',o);mic.classList.toggle('live',o);mic.setAttribute('aria-label',o?'Stop listening':'Speak')};
+r.onresult=e=>{q.value=[base,[...e.results].map(x=>x[0].transcript).join('')].filter(Boolean).join(' ');grow();q.scrollTop=q.scrollHeight};
+r.onerror=e=>{error=e.error==='not-allowed'?'Allow the microphone to use voice.':'I didn\u2019t catch that. Try again or type.'};
+r.onend=()=>{live(false);r=null;grow();if(error)$('hint').textContent=error};
+live(true);$('hint').textContent='Listening\u2026 tap the mic to stop';
+try{r.start()}catch{error='Voice isn\u2019t available here.';r.onend()}};
+$('f').addEventListener('submit',()=>r?.abort());document.querySelector('.top button').addEventListener('click',()=>r?.abort())}
+const panels=[...document.querySelectorAll('.panel')],marks=[0,...panels.map(()=>0)];
+let tick=()=>{let y=document.querySelector('.sec h2').getBoundingClientRect().bottom+innerHeight*.08;panels.forEach(p=>{const H=p.offsetHeight,f=Math.min(1,Math.max(0,(y-innerHeight*.45)/(innerHeight*.55)));p.style.setProperty('--f',f.toFixed(3));y+=H+innerHeight*.08})};
+if(panels.length){addEventListener('scroll',tick,{passive:true});tick()}
+
+const nav=$('nav'),menuBtn=$('menu');const openNav=o=>{nav.classList.toggle('open',o);menuBtn.setAttribute('aria-expanded',o)};
+menuBtn.onclick=()=>openNav(!nav.classList.contains('open'));nav.onclick=e=>{if(e.target.tagName==='A')openNav(false)};
+addEventListener('keydown',e=>{if(e.key==='Escape'){openNav(false);if(!$('ai').hidden)show(false)}});
+$('faqq')?.addEventListener('input',e=>{let n=0;document.querySelectorAll('.qa').forEach(d=>{d.hidden=!d.textContent.toLowerCase().includes(e.target.value.toLowerCase().trim());n+=!d.hidden});$('none').hidden=n>0});
+if($('form')){const f=$('form'),pre=new URLSearchParams(location.search).get('service');if(pre)f.Service.value=pre;
+f.onsubmit=e=>{e.preventDefault();const t=encodeURIComponent([...new FormData(f)].map(([k,v])=>`${k}: ${v||'-'}`).join('\n'));
+if(e.submitter?.value==='mail')location.href=`mailto:samueladefowora5@gmail.com?subject=Project%20enquiry&body=${t}`;else open(`https://wa.me/2347016408514?text=${t}`,'_blank','noopener');
+$('status').textContent='Press send in WhatsApp or your email app. If nothing opened, message 07016408514.'}}
+if($('form')){const f=$('form');let d={};try{d=JSON.parse(localStorage.getItem('draft'))||{}}catch{}
+for(const[k,v]of Object.entries(d))if(f.elements[k]&&!(k==='Service'&&new URLSearchParams(location.search).get('service')))f.elements[k].value=v;
+const meter=()=>{const n=[f.elements.Name,f.elements.Contact,f.elements.Project].filter(e=>e.value.trim()).length;[...$('meter').children].forEach((s,i)=>s.classList.toggle('on',i<n))};
+f.addEventListener('input',()=>{meter();try{localStorage.setItem('draft',JSON.stringify(Object.fromEntries(new FormData(f))))}catch{}});meter();
+new IntersectionObserver(e=>$('open').classList.toggle('away',e[0].isIntersecting),{rootMargin:'-20% 0px'}).observe(f)}
+
+if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+const io=new IntersectionObserver(es=>{let n=0;es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.style.transitionDelay=n++*80+'ms';t.classList.add('in');io.unobserve(t);setTimeout(()=>{t.classList.remove('u','in');t.style.transitionDelay=''},1200+n*80)})});
+document.querySelectorAll('#faq h2,details.qa,.still,#contact h2,#form>*').forEach(x=>{x.classList.add('u');io.observe(x)});
+document.querySelectorAll('details.qa').forEach(d=>d.addEventListener('toggle',()=>{const p=d.querySelector('p');if(d.open)p.animate([{opacity:0,transform:'translateY(-14px)'},{opacity:1,transform:'none'}],{duration:350,easing:'cubic-bezier(.2,0,0,1)'})}))}
